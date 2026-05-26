@@ -43,7 +43,7 @@ export default function IndexScreen() {
     try {
       const savedFavorites = await AsyncStorage.getItem('favorites');
       let favorites = savedFavorites ? JSON.parse(savedFavorites) : [];
-      
+
       // Prevent duplicates
       if (!favorites.some((fav: any) => fav.name.toLowerCase() === result.name.toLowerCase())) {
         favorites.push(result);
@@ -77,7 +77,7 @@ export default function IndexScreen() {
           <Text style={styles.resultText}>Predicted Age: {result.age || 'Unknown'}</Text>
           <Text style={styles.resultText}>Predicted Gender: {result.gender || 'Unknown'}</Text>
           <Text style={styles.resultText}>Top Nationality: {result.nationality}</Text>
-          
+
           <View style={styles.buttonContainer}>
             <Button title="Save to Favorites" onPress={saveToFavorites} />
           </View>

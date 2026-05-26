@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, FlatList, Button, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused } from '@react-navigation/native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
 export default function FavoritesScreen() {
   const [favorites, setFavorites] = useState<any[]>([]);
-  const isFocused = useIsFocused();
 
-  useEffect(() => {
-    if (isFocused) {
+  useFocusEffect(
+    useCallback(() => {
       loadFavorites();
-    }
-  }, [isFocused]);
+    }, [])
+  );
 
   const loadFavorites = async () => {
     try {
