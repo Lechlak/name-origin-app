@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Text, TextInput, Button, ActivityIndicator, Alert, ScrollView } from 'react-native';
+import { StyleSheet, View, Text, TextInput, Button, ActivityIndicator, Alert, ScrollView, TouchableOpacity } from 'react-native';
 import { Link } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getCountryName } from '../utils/country';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function IndexScreen() {
   const [firstName, setFirstName] = useState('');
@@ -37,7 +39,7 @@ export default function IndexScreen() {
           age: agify.age,
           gender: genderize.gender,
           genderProbability: genderize.probability ? (genderize.probability * 100).toFixed(1) : null,
-          nationality: nationalize.country?.[0]?.country_id,
+          nationality: getCountryName(nationalize.country?.[0]?.country_id),
           nationalityProbability: nationalize.country?.[0]?.probability ? (nationalize.country[0].probability * 100).toFixed(1) : null,
         };
       }
@@ -48,7 +50,7 @@ export default function IndexScreen() {
 
         lastData = {
           name: lastName.trim(),
-          nationality: nationalize.country?.[0]?.country_id,
+          nationality: getCountryName(nationalize.country?.[0]?.country_id),
           nationalityProbability: nationalize.country?.[0]?.probability ? (nationalize.country[0].probability * 100).toFixed(1) : null,
         };
       }
@@ -117,38 +119,62 @@ export default function IndexScreen() {
 
           {result.firstName && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>First Name: {result.firstName.name}</Text>
-              <Text style={styles.resultText}>Predicted Age: {result.firstName.age || 'Unknown'}</Text>
-              <Text style={styles.resultText}>
-                Predicted Gender: {result.firstName.gender || 'Unknown'}
-                {result.firstName.genderProbability && ` (${result.firstName.genderProbability}%)`}
-              </Text>
-              <Text style={styles.resultText}>
-                Top Origin/Nationality: {result.firstName.nationality || 'Unknown'}
-                {result.firstName.nationalityProbability && ` (${result.firstName.nationalityProbability}%)`}
-              </Text>
+              <View style={styles.row}>
+                <Ionicons name="person-outline" size={20} color="#333" style={styles.icon} />
+                <Text style={styles.sectionTitle}>First Name: {result.firstName.name}</Text>
+              </View>
+              <View style={styles.row}>
+                <Ionicons name="calendar-outline" size={18} color="#555" style={styles.icon} />
+                <Text style={styles.resultText}>Predicted Age: {result.firstName.age || 'Unknown'}</Text>
+              </View>
+              <View style={styles.row}>
+                <Ionicons name="male-female-outline" size={18} color="#555" style={styles.icon} />
+                <Text style={styles.resultText}>
+                  Predicted Gender: {result.firstName.gender || 'Unknown'}
+                  {result.firstName.genderProbability && ` (${result.firstName.genderProbability}%)`}
+                </Text>
+              </View>
+              <View style={styles.row}>
+                <Ionicons name="globe-outline" size={18} color="#555" style={styles.icon} />
+                <Text style={styles.resultText}>
+                  Top Origin/Nationality: {result.firstName.nationality || 'Unknown'}
+                  {result.firstName.nationalityProbability && ` (${result.firstName.nationalityProbability}%)`}
+                </Text>
+              </View>
             </View>
           )}
 
           {result.lastName && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Last Name: {result.lastName.name}</Text>
-              <Text style={styles.resultText}>
-                Top Origin/Nationality: {result.lastName.nationality || 'Unknown'}
-                {result.lastName.nationalityProbability && ` (${result.lastName.nationalityProbability}%)`}
-              </Text>
+              <View style={styles.row}>
+                <Ionicons name="person-outline" size={20} color="#333" style={styles.icon} />
+                <Text style={styles.sectionTitle}>Last Name: {result.lastName.name}</Text>
+              </View>
+              <View style={styles.row}>
+                <Ionicons name="globe-outline" size={18} color="#555" style={styles.icon} />
+                <Text style={styles.resultText}>
+                  Top Origin/Nationality: {result.lastName.nationality || 'Unknown'}
+                  {result.lastName.nationalityProbability && ` (${result.lastName.nationalityProbability}%)`}
+                </Text>
+              </View>
             </View>
           )}
 
           <View style={styles.buttonContainer}>
-            <Button title="Save to Favorites" onPress={saveToFavorites} />
+            <TouchableOpacity style={styles.iconButton} onPress={saveToFavorites}>
+              <Ionicons name="star-outline" size={20} color="#fff" style={styles.buttonIcon} />
+              <Text style={styles.buttonText}>Save to Favorites</Text>
+            </TouchableOpacity>
           </View>
         </View>
       )}
 
       <View style={styles.linkContainer}>
-        <Link href="/favorites" style={styles.link}>
-          Go to Favorites
+        <Link href="/favorites" style={styles.linkContainerInternal} asChild>
+          <TouchableOpacity style={styles.row}>
+            <Ionicons name="heart-outline" size={22} color="#007AFF" style={styles.icon} />
+            <Text style={styles.link}>Go to Favorites</Text>
+          </TouchableOpacity>
         </Link>
       </View>
     </ScrollView>
@@ -213,9 +239,37 @@ const styles = StyleSheet.create({
     marginBottom: 50,
     alignItems: 'center',
   },
+  linkContainerInternal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   link: {
     color: '#007AFF',
     fontSize: 18,
+    fontWeight: 'bold',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
+  },
+  icon: {
+    marginRight: 8,
+  },
+  iconButton: {
+    flexDirection: 'row',
+    backgroundColor: '#007AFF',
+    padding: 10,
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonIcon: {
+    marginRight: 5,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 16,
     fontWeight: 'bold',
   },
 });
