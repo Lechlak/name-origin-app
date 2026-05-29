@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, Text, FlatList, Button, Alert } from 'react-native';
+import { StyleSheet, View, Text, FlatList, Button, Alert, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function FavoritesScreen() {
   const [favorites, setFavorites] = useState<any[]>([]);
@@ -52,35 +53,53 @@ export default function FavoritesScreen() {
     return (
       <View style={styles.favoriteItem}>
         <View style={styles.favoriteInfo}>
-          <Text style={styles.favoriteName}>{displayName}</Text>
+          <View style={styles.row}>
+             <Ionicons name="person" size={22} color="#333" style={styles.icon} />
+             <Text style={styles.favoriteName}>{displayName}</Text>
+          </View>
 
           {item.firstName && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>First Name: {item.firstName.name}</Text>
-              <Text style={styles.infoText}>Age: {item.firstName.age || 'Unknown'}</Text>
-              <Text style={styles.infoText}>
-                Gender: {item.firstName.gender || 'Unknown'}
-                {item.firstName.genderProbability && ` (${item.firstName.genderProbability}%)`}
-              </Text>
-              <Text style={styles.infoText}>
-                Origin: {item.firstName.nationality || 'Unknown'}
-                {item.firstName.nationalityProbability && ` (${item.firstName.nationalityProbability}%)`}
-              </Text>
+              <View style={styles.rowSmall}>
+                 <Ionicons name="calendar-outline" size={16} color="#555" style={styles.iconSmall} />
+                 <Text style={styles.infoText}>Age: {item.firstName.age || 'Unknown'}</Text>
+              </View>
+              <View style={styles.rowSmall}>
+                 <Ionicons name="male-female-outline" size={16} color="#555" style={styles.iconSmall} />
+                 <Text style={styles.infoText}>
+                   Gender: {item.firstName.gender || 'Unknown'}
+                   {item.firstName.genderProbability && ` (${item.firstName.genderProbability}%)`}
+                 </Text>
+              </View>
+              <View style={styles.rowSmall}>
+                 <Ionicons name="globe-outline" size={16} color="#555" style={styles.iconSmall} />
+                 <Text style={styles.infoText}>
+                   Origin: {item.firstName.nationality || 'Unknown'}
+                   {item.firstName.nationalityProbability && ` (${item.firstName.nationalityProbability}%)`}
+                 </Text>
+              </View>
             </View>
           )}
 
           {item.lastName && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Last Name: {item.lastName.name}</Text>
-              <Text style={styles.infoText}>
-                Origin: {item.lastName.nationality || 'Unknown'}
-                {item.lastName.nationalityProbability && ` (${item.lastName.nationalityProbability}%)`}
-              </Text>
+              <View style={styles.rowSmall}>
+                 <Ionicons name="globe-outline" size={16} color="#555" style={styles.iconSmall} />
+                 <Text style={styles.infoText}>
+                   Origin: {item.lastName.nationality || 'Unknown'}
+                   {item.lastName.nationalityProbability && ` (${item.lastName.nationalityProbability}%)`}
+                 </Text>
+              </View>
             </View>
           )}
         </View>
         <View style={styles.removeButton}>
-          <Button title="Remove" color="red" onPress={() => removeFavorite(item.timestamp)} />
+          <TouchableOpacity onPress={() => removeFavorite(item.timestamp)} style={styles.iconButtonDanger}>
+             <Ionicons name="trash-outline" size={18} color="#fff" style={styles.buttonIcon} />
+             <Text style={styles.buttonTextDanger}>Remove</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
@@ -99,7 +118,10 @@ export default function FavoritesScreen() {
             contentContainerStyle={styles.listContainer}
           />
           <View style={styles.clearButtonContainer}>
-             <Button title="Clear All Favorites" color="red" onPress={clearFavorites} />
+             <TouchableOpacity style={styles.iconButtonDangerBlock} onPress={clearFavorites}>
+                <Ionicons name="trash-bin-outline" size={20} color="#fff" style={styles.buttonIcon} />
+                <Text style={styles.buttonTextDangerBlock}>Clear All Favorites</Text>
+             </TouchableOpacity>
           </View>
         </>
       )}
@@ -160,5 +182,51 @@ const styles = StyleSheet.create({
   clearButtonContainer: {
     padding: 20,
     paddingTop: 0,
-  }
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 5,
+  },
+  icon: {
+    marginRight: 8,
+  },
+  rowSmall: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  iconSmall: {
+    marginRight: 5,
+  },
+  iconButtonDanger: {
+    flexDirection: 'row',
+    backgroundColor: '#ff3b30',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonIcon: {
+    marginRight: 5,
+  },
+  buttonTextDanger: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  iconButtonDangerBlock: {
+    flexDirection: 'row',
+    backgroundColor: '#ff3b30',
+    paddingVertical: 12,
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonTextDangerBlock: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
