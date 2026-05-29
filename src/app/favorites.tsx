@@ -1,17 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View, Text, FlatList, Button, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused } from '@react-navigation/native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 
 export default function FavoritesScreen() {
   const [favorites, setFavorites] = useState<any[]>([]);
-  const isFocused = useIsFocused();
 
-  useEffect(() => {
-    if (isFocused) {
+  useFocusEffect(
+    useCallback(() => {
       loadFavorites();
-    }
-  }, [isFocused]);
+    }, [])
+  );
 
   const loadFavorites = async () => {
     try {
@@ -25,9 +25,9 @@ export default function FavoritesScreen() {
     }
   };
 
-  const removeFavorite = async (nameToRemove: string) => {
+  const removeFavorite = async (timestampToRemove: number) => {
     try {
-      const updatedFavorites = favorites.filter((fav) => fav.name !== nameToRemove);
+      const updatedFavorites = favorites.filter((fav) => fav.timestamp !== timestampToRemove);
       setFavorites(updatedFavorites);
       await AsyncStorage.setItem('favorites', JSON.stringify(updatedFavorites));
     } catch (error) {
@@ -46,19 +46,45 @@ export default function FavoritesScreen() {
     }
   };
 
-  const renderItem = ({ item }: { item: any }) => (
-    <View style={styles.favoriteItem}>
-      <View style={styles.favoriteInfo}>
-        <Text style={styles.favoriteName}>{item.name}</Text>
-        <Text>Age: {item.age || 'Unknown'}</Text>
-        <Text>Gender: {item.gender || 'Unknown'}</Text>
-        <Text>Nationality: {item.nationality}</Text>
+  const renderItem = ({ item }: { item: any }) => {
+    const displayName = [item.firstName?.name, item.lastName?.name].filter(Boolean).join(' ');
+
+    return (
+      <View style={styles.favoriteItem}>
+        <View style={styles.favoriteInfo}>
+          <Text style={styles.favoriteName}>{displayName}</Text>
+
+          {item.firstName && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>First Name: {item.firstName.name}</Text>
+              <Text style={styles.infoText}>Age: {item.firstName.age || 'Unknown'}</Text>
+              <Text style={styles.infoText}>
+                Gender: {item.firstName.gender || 'Unknown'}
+                {item.firstName.genderProbability && ` (${item.firstName.genderProbability}%)`}
+              </Text>
+              <Text style={styles.infoText}>
+                Origin: {item.firstName.nationality || 'Unknown'}
+                {item.firstName.nationalityProbability && ` (${item.firstName.nationalityProbability}%)`}
+              </Text>
+            </View>
+          )}
+
+          {item.lastName && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Last Name: {item.lastName.name}</Text>
+              <Text style={styles.infoText}>
+                Origin: {item.lastName.nationality || 'Unknown'}
+                {item.lastName.nationalityProbability && ` (${item.lastName.nationalityProbability}%)`}
+              </Text>
+            </View>
+          )}
+        </View>
+        <View style={styles.removeButton}>
+          <Button title="Remove" color="red" onPress={() => removeFavorite(item.timestamp)} />
+        </View>
       </View>
-      <View style={styles.removeButton}>
-        <Button title="Remove" color="red" onPress={() => removeFavorite(item.name)} />
-      </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -68,7 +94,7 @@ export default function FavoritesScreen() {
         <>
           <FlatList
             data={favorites}
-            keyExtractor={(item, index) => `${item.name}-${index}`}
+            keyExtractor={(item) => item.timestamp.toString()}
             renderItem={renderItem}
             contentContainerStyle={styles.listContainer}
           />
@@ -109,9 +135,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   favoriteName: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 5,
+  },
+  section: {
+    marginTop: 5,
+    paddingTop: 5,
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#555',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#333',
   },
   removeButton: {
     marginLeft: 10,
