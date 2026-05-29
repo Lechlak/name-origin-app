@@ -14,7 +14,7 @@ export default function IndexScreen() {
       Alert.alert('Error', 'Please enter at least a first name or a last name.');
       return;
     }
-    
+
     setLoading(true);
     setResult(null);
     try {
@@ -45,7 +45,7 @@ export default function IndexScreen() {
       if (lastName.trim()) {
         const nationalizeRes = await fetch(`https://api.nationalize.io/?name=${lastName}`);
         const nationalize = await nationalizeRes.json();
-        
+
         lastData = {
           name: lastName.trim(),
           nationality: nationalize.country?.[0]?.country_id,
@@ -71,7 +71,7 @@ export default function IndexScreen() {
     try {
       const savedFavorites = await AsyncStorage.getItem('favorites');
       let favorites = savedFavorites ? JSON.parse(savedFavorites) : [];
-      
+
       const isDuplicate = favorites.some((fav: any) => {
         const matchFirst = fav.firstName?.name?.toLowerCase() === result.firstName?.name?.toLowerCase();
         const matchLast = fav.lastName?.name?.toLowerCase() === result.lastName?.name?.toLowerCase();
@@ -94,7 +94,7 @@ export default function IndexScreen() {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Search Name Origins</Text>
-      
+
       <TextInput
         style={styles.input}
         placeholder="Enter First Name"
@@ -114,13 +114,13 @@ export default function IndexScreen() {
       {result && (
         <View style={styles.resultContainer}>
           <Text style={styles.resultTitle}>Results:</Text>
-          
+
           {result.firstName && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>First Name: {result.firstName.name}</Text>
               <Text style={styles.resultText}>Predicted Age: {result.firstName.age || 'Unknown'}</Text>
               <Text style={styles.resultText}>
-                Predicted Gender: {result.firstName.gender || 'Unknown'} 
+                Predicted Gender: {result.firstName.gender || 'Unknown'}
                 {result.firstName.genderProbability && ` (${result.firstName.genderProbability}%)`}
               </Text>
               <Text style={styles.resultText}>
@@ -139,7 +139,7 @@ export default function IndexScreen() {
               </Text>
             </View>
           )}
-          
+
           <View style={styles.buttonContainer}>
             <Button title="Save to Favorites" onPress={saveToFavorites} />
           </View>
